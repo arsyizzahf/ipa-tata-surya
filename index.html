@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jelajah Tata Surya — Game Interaktif IPA</title>
+  <meta name="description" content="Game interaktif IPA Tata Surya: susun orbit planet, misi roket antariksa, kuis cepat berdiagram, dan lab simulasi orbit & gerhana." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Latar Belakang Bintang Interaktif -->
+  <canvas id="starfield-canvas" aria-hidden="true"></canvas>
+
+  <!-- TOPBAR / HUD -->
+  <header class="topbar no-print">
+    <div class="container topbar-inner">
+      <button id="btn-home-logo" class="brand-btn" type="button" title="Kembali ke Beranda">
+        <span class="brand-orbit-icon" aria-hidden="true">🪐</span>
+        <span class="brand-text">
+          <span class="brand-badge">IPA Tata Surya • Game Interaktif</span>
+          <strong>Jelajah Tata Surya</strong>
+        </span>
+      </button>
+
+      <div class="hud-stats">
+        <div class="hud-pill" title="Nama Penjelajah">
+          <span aria-hidden="true">👩‍🚀</span>
+          <span id="hud-player-name">Astronaut Muda</span>
+        </div>
+        <div class="hud-pill hud-xp" title="Total Poin Pengalaman">
+          <span aria-hidden="true">⭐</span>
+          <span><strong id="hud-xp">0</strong> XP</span>
+        </div>
+        <button id="btn-badges" class="btn btn-glass btn-sm" type="button">
+          🏅 Lencana <span id="hud-badges-count" class="count-tag">0/6</span>
+        </button>
+        <button id="btn-sound" class="btn btn-glass btn-icon" type="button" aria-label="Suara Efek" title="Aktifkan/Matikan Suara">
+          🔊
+        </button>
+        <button id="btn-back-home" class="btn btn-outline-light btn-sm hidden" type="button">
+          🏠 Beranda
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-shell">
+    <!-- ==================== SCREEN 0: BERANDA / HUB ==================== -->
+    <section id="screen-home" class="screen active">
+      <div class="hero-card glass-panel">
+        <div class="hero-content">
+          <span class="chip chip-cyan">Kurikulum Merdeka • IPA Kelas VI SD &amp; VII SMP</span>
+          <h1>Petualangan Seru Menjelajahi <span class="text-gradient">Tata Surya</span></h1>
+          <p class="hero-desc">
+            Uji kemampuan sainsmu lewat 4 wahana interaktif: susun lintasan 8 planet,
+            kemudikan roket menangkap planet target, jawab kuis berilustrasi, hingga
+            eksperimen langsung di Lab Orbit &amp; Gerhana!
+          </p>
+
+          <div class="player-setup">
+            <label for="input-player-name" class="sr-only">Nama Astronaut</label>
+            <input id="input-player-name" type="text" maxlength="24" placeholder="Tulis namamu di sini (contoh: Arsy)" />
+            <button id="btn-save-name" class="btn btn-primary" type="button">Simpan Nama</button>
+          </div>
+
+          <div class="quick-metrics">
+            <div class="metric-box">
+              <span class="metric-label">Pangkat Penjelajah</span>
+              <strong id="home-rank">Kadet Antariksa</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Rekor Roket</span>
+              <strong id="home-best-arcade">0 Poin</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">Rekor Kuis</span>
+              <strong id="home-best-quiz">0%</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-solar-preview" aria-hidden="true">
+          <div class="mini-solar">
+            <div class="mini-sun"></div>
+            <div class="mini-orbit o1"><span class="mini-planet p-mercury"></span></div>
+            <div class="mini-orbit o2"><span class="mini-planet p-venus"></span></div>
+            <div class="mini-orbit o3"><span class="mini-planet p-earth"></span></div>
+            <div class="mini-orbit o4"><span class="mini-planet p-mars"></span></div>
+            <div class="mini-orbit o5"><span class="mini-planet p-jupiter"></span></div>
+            <div class="mini-orbit o6"><span class="mini-planet p-saturn"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="section-title">Pilih Wahana Misi</h2>
+      <div class="modes-grid">
+        <article class="mode-card glass-panel" data-mode="orbit">
+          <div class="mode-icon bg-indigo">🧩</div>
+          <div class="mode-meta">
+            <span class="mode-tag">Puzzle Interaktif</span>
+            <h3>1. Susun Tata Surya</h3>
+            <p>Pasang 8 planet pada orbit yang benar lalu kelompokkan Planet Dalam dan Planet Luar.</p>
+          </div>
+          <div class="mode-footer">
+            <span class="status-pill" id="status-mode-orbit">Belum selesai</span>
+            <button class="btn btn-primary btn-sm launch-mode" data-target="orbit" type="button">Mainkan →</button>
+          </div>
+        </article>
+
+        <article class="mode-card glass-panel" data-mode="arcade">
+          <div class="mode-icon bg-rose">🚀</div>
+          <div class="mode-meta">
+            <span class="mode-tag">Arcade Sains 2D</span>
+            <h3>2. Misi Roket Penjelajah</h3>
+            <p>Kemudikan roket untuk menangkap planet sesuai petunjuk ilmiah dan hindari meteoroid!</p>
+          </div>
+          <div class="mode-footer">
+            <span class="status-pill" id="status-mode-arcade">Skor terbaik: 0</span>
+            <button class="btn btn-primary btn-sm launch-mode" data-target="arcade" type="button">Luncurkan →</button>
+          </div>
+        </article>
+
+        <article class="mode-card glass-panel" data-mode="quiz">
+          <div class="mode-icon bg-amber">⚡</div>
+          <div class="mode-meta">
+            <span class="mode-tag">15 Soal Berdiagram</span>
+            <h3>3. Kuis Cepat Antariksa</h3>
+            <p>Jawab tantangan IPA berwaktu dengan fitur kombo beruntun, bantuan 50:50, dan pembahasan.</p>
+          </div>
+          <div class="mode-footer">
+            <span class="status-pill" id="status-mode-quiz">Skor terbaik: 0%</span>
+            <button class="btn btn-primary btn-sm launch-mode" data-target="quiz" type="button">Mulai Kuis →</button>
+          </div>
+        </article>
+
+        <article class="mode-card glass-panel" data-mode="lab">
+          <div class="mode-icon bg-teal">🔭</div>
+          <div class="mode-meta">
+            <span class="mode-tag">Simulasi &amp; Ensiklopedia</span>
+            <h3>4. Lab Orbit &amp; Gerhana</h3>
+            <p>Atur kecepatan revolusi planet, baca fakta lengkap, serta simulasikan fase Bulan dan gerhana.</p>
+          </div>
+          <div class="mode-footer">
+            <span class="status-pill" id="status-mode-lab">Eksplorasi bebas</span>
+            <button class="btn btn-primary btn-sm launch-mode" data-target="lab" type="button">Buka Lab →</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 1: SUSUN TATA SURYA ==================== -->
+    <section id="screen-orbit" class="screen">
+      <div class="screen-header glass-panel">
+        <div>
+          <span class="chip chip-cyan">Mode 1 • Puzzle Tata Surya</span>
+          <h2 id="orbit-stage-title">Tahap 1: Susun Urutan 8 Planet dari Matahari</h2>
+          <p id="orbit-stage-desc">Seret planet dari dek bawah (atau klik planet lalu klik orbit bernomor) ke posisi yang tepat!</p>
+        </div>
+        <div class="stage-stats">
+          <div class="stat-badge">Nyawa: <strong id="orbit-lives">❤️❤️❤️</strong></div>
+          <div class="stat-badge">Terpasang: <strong id="orbit-progress">0/8</strong></div>
+          <button id="btn-orbit-reset" class="btn btn-glass btn-sm" type="button">↻ Ulangi</button>
+        </div>
+      </div>
+
+      <!-- Tahap 1: Susun Orbit -->
+      <div id="orbit-stage-1" class="orbit-board glass-panel">
+        <div class="orbit-track-wrap">
+          <div class="sun-anchor" title="Matahari — Pusat Tata Surya">
+            <span>☀️</span>
+            <small>Matahari</small>
+          </div>
+          <div id="orbit-slots" class="orbit-slots" aria-label="Slot Orbit Planet 1 sampai 8"></div>
+        </div>
+
+        <div id="orbit-feedback" class="feedback-banner info" role="status">
+          Pilih planet di bawah, lalu letakkan pada Orbit #1 (terdekat dengan Matahari) hingga Orbit #8 (terjauh).
+        </div>
+
+        <div class="planet-tray-wrap">
+          <div class="tray-header">
+            <strong>Dek Planet (Acak)</strong>
+            <span class="hint-text">Tip: Sabuk Asteroid berada di antara Orbit #4 dan Orbit #5</span>
+          </div>
+          <div id="orbit-tray" class="planet-tray"></div>
+        </div>
+      </div>
+
+      <!-- Tahap 2: Klasifikasi Planet Dalam vs Planet Luar -->
+      <div id="orbit-stage-2" class="classify-board glass-panel hidden">
+        <div class="classify-prompt">
+          <h3>Tahap Bonus: Kelompokkan Planet Dalam &amp; Planet Luar!</h3>
+          <p>Klik atau seret setiap planet ke kelompok yang benar berdasarkan letaknya terhadap <strong>Sabuk Asteroid</strong>.</p>
+        </div>
+        <div id="classify-tray" class="planet-tray"></div>
+        <div class="classify-zones">
+          <div class="classify-zone" data-group="inner">
+            <div class="zone-header">
+              <h4>🪨 Planet Dalam (Terestrial)</h4>
+              <p>Permukaan berbatu, ukuran relatif kecil, di dalam Sabuk Asteroid</p>
+            </div>
+            <div id="zone-inner-list" class="zone-items"></div>
+          </div>
+          <div class="classify-zone" data-group="outer">
+            <div class="zone-header">
+              <h4>💨 Planet Luar (Jovian / Gas &amp; Es)</h4>
+              <p>Raksasa gas/es, memiliki banyak satelit &amp; cincin, di luar Sabuk Asteroid</p>
+            </div>
+            <div id="zone-outer-list" class="zone-items"></div>
+          </div>
+        </div>
+        <div id="classify-feedback" class="feedback-banner info" role="status">
+          Kelompokkan seluruh 8 planet untuk mendapatkan lencana <strong>Arsitek Orbit</strong>!
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: MISI ROKET PENJELAJAH ==================== -->
+    <section id="screen-arcade" class="screen">
+      <div class="screen-header glass-panel">
+        <div>
+          <span class="chip chip-rose">Mode 2 • Arcade Sains 2D</span>
+          <h2>Misi Roket Penjelajah</h2>
+          <p>Gerakkan roket untuk menangkap planet target sesuai petunjuk misi. Hindari meteoroid &amp; planet yang salah!</p>
+        </div>
+        <div class="stage-stats">
+          <div class="stat-badge">Misi: <strong id="arcade-mission-num">1/10</strong></div>
+          <div class="stat-badge">Skor: <strong id="arcade-score">0</strong></div>
+          <div class="stat-badge">Perisai: <strong id="arcade-lives">🛡️🛡️🛡️</strong></div>
+        </div>
+      </div>
+
+      <div class="arcade-layout glass-panel">
+        <div class="mission-banner">
+          <span class="mission-label">TARGET MISI AKTIF:</span>
+          <strong id="arcade-prompt">Tekan Mulai Misi untuk menerbangkan roket!</strong>
+        </div>
+
+        <div class="arcade-canvas-wrap">
+          <canvas id="arcade-canvas" width="840" height="460"></canvas>
+          <div id="arcade-overlay" class="canvas-overlay">
+            <div class="overlay-box">
+              <div class="overlay-emoji">🚀</div>
+              <h3 id="arcade-overlay-title">Siap Meluncur ke Antariksa?</h3>
+              <p id="arcade-overlay-desc">
+                Gunakan tombol <strong>◀ ▶</strong> atau <strong>A / D</strong> di keyboard,
+                geser langsung di layar, atau pakai tombol kontrol di bawah untuk menangkap planet yang tepat.
+              </p>
+              <button id="btn-arcade-start" class="btn btn-primary btn-lg" type="button">🚀 Mulai Misi</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="arcade-feedback" class="feedback-banner info" role="status">
+          Tips: Setiap tangkapan beruntun yang benar menambah pengali kombo!
+        </div>
+
+        <div class="arcade-touch-controls">
+          <button id="btn-rocket-left" class="btn btn-glass control-pad" type="button">◀ Geser Kiri</button>
+          <button id="btn-arcade-pause" class="btn btn-outline-light btn-sm" type="button">⏸ Jeda</button>
+          <button id="btn-rocket-right" class="btn btn-glass control-pad" type="button">Geser Kanan ▶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: KUIS CEPAT ANTARIKSA ==================== -->
+    <section id="screen-quiz" class="screen">
+      <div class="screen-header glass-panel">
+        <div>
+          <span class="chip chip-amber">Mode 3 • Kuis Cepat IPA</span>
+          <h2>Kuis Cepat Antariksa</h2>
+          <p>Pilih jawaban paling tepat sebelum waktu habis. Gunakan bantuan bila perlu!</p>
+        </div>
+        <div class="stage-stats">
+          <div class="stat-badge">Soal: <strong id="quiz-progress">1/15</strong></div>
+          <div class="stat-badge">Skor: <strong id="quiz-score">0</strong></div>
+          <div class="stat-badge">Kombo: <strong id="quiz-streak">🔥 x1</strong></div>
+        </div>
+      </div>
+
+      <!-- Area Soal Aktif -->
+      <div id="quiz-active-box" class="quiz-box glass-panel">
+        <div class="quiz-top-bar">
+          <span id="quiz-topic" class="chip chip-cyan">Topik</span>
+          <div class="timer-wrap">
+            <span>⏱️ <strong id="quiz-timer-text">20</strong> dtk</span>
+            <div class="timer-bar"><div id="quiz-timer-fill" class="timer-fill"></div></div>
+          </div>
+        </div>
+
+        <div class="quiz-body">
+          <div class="quiz-question-col">
+            <h3 id="quiz-question-text">Pertanyaan akan muncul di sini...</h3>
+            <div id="quiz-hint-box" class="hint-callout hidden"></div>
+            <div id="quiz-options" class="quiz-options"></div>
+          </div>
+          <div id="quiz-diagram-col" class="quiz-diagram-col hidden">
+            <div id="quiz-diagram-box" class="diagram-card"></div>
+          </div>
+        </div>
+
+        <div id="quiz-explanation" class="explanation-box hidden">
+          <strong id="quiz-exp-title">Pembahasan Ilmiah</strong>
+          <p id="quiz-exp-text"></p>
+        </div>
+
+        <div class="quiz-actions">
+          <div class="lifelines">
+            <button id="btn-lifeline-5050" class="btn btn-glass btn-sm" type="button">✂️ 50:50 (<span id="count-5050">2</span>)</button>
+            <button id="btn-lifeline-hint" class="btn btn-glass btn-sm" type="button">💡 Petunjuk (<span id="count-hint">2</span>)</button>
+          </div>
+          <button id="btn-quiz-next" class="btn btn-primary hidden" type="button">Soal Berikutnya →</button>
+        </div>
+      </div>
+
+      <!-- Hasil Kuis -->
+      <div id="quiz-result-box" class="quiz-result glass-panel hidden">
+        <div class="result-hero">
+          <div class="result-medal" id="quiz-result-medal">🏆</div>
+          <h3 id="quiz-result-title">Misi Kuis Selesai!</h3>
+          <p id="quiz-result-summary"></p>
+        </div>
+        <div class="result-stats-grid">
+          <div class="metric-box">
+            <span class="metric-label">Nilai Akhir</span>
+            <strong id="res-quiz-pct">0%</strong>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Jawaban Benar</span>
+            <strong id="res-quiz-correct">0/15</strong>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Kombo Tertinggi</span>
+            <strong id="res-quiz-streak">x1</strong>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">XP Didapat</span>
+            <strong id="res-quiz-xp">+0 XP</strong>
+          </div>
+        </div>
+        <div class="result-actions">
+          <button id="btn-quiz-retry" class="btn btn-primary" type="button">↻ Main Kuis Lagi</button>
+          <button id="btn-quiz-home" class="btn btn-glass" type="button">🏠 Kembali ke Beranda</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 4: LAB SIMULASI ORBIT & GERHANA ==================== -->
+    <section id="screen-lab" class="screen">
+      <div class="screen-header glass-panel">
+        <div>
+          <span class="chip chip-teal">Mode 4 • Laboratorium Virtual IPA</span>
+          <h2>Lab Simulasi Orbit &amp; Gerhana</h2>
+          <p>Eksperimen interaktif untuk memahami gerak revolusi planet, fase Bulan, dan peristiwa gerhana.</p>
+        </div>
+        <div class="lab-tabs">
+          <button id="tab-sim-solar" class="btn btn-primary btn-sm" type="button">🪐 Simulasi Tata Surya</button>
+          <button id="tab-sim-eclipse" class="btn btn-glass btn-sm" type="button">🌒 Fase Bulan &amp; Gerhana</button>
+        </div>
+      </div>
+
+      <!-- Sub-tab 1: Simulator Tata Surya -->
+      <div id="lab-panel-solar" class="lab-grid">
+        <div class="lab-canvas-panel glass-panel">
+          <div class="lab-toolbar">
+            <button id="btn-sim-play" class="btn btn-glass btn-sm" type="button">⏸ Jeda</button>
+            <label class="range-label">
+              Kecepatan Orbit: <strong id="sim-speed-val">1.0x</strong>
+              <input id="sim-speed" type="range" min="0.2" max="4" step="0.2" value="1" />
+            </label>
+            <label class="toggle-check">
+              <input id="sim-show-orbits" type="checkbox" checked />
+              <span>Garis Orbit</span>
+            </label>
+            <label class="toggle-check">
+              <input id="sim-show-belt" type="checkbox" checked />
+              <span>Sabuk Asteroid</span>
+            </label>
+          </div>
+          <canvas id="solar-lab-canvas" width="700" height="520"></canvas>
+          <p class="canvas-caption">Klik Matahari, Planet, atau Komet pada simulasi (atau tombol di kanan) untuk memeriksa datanya.</p>
+        </div>
+
+        <aside class="lab-info-panel glass-panel">
+          <div class="body-selector" id="lab-body-pills"></div>
+          <div id="lab-fact-card" class="fact-card">
+            <!-- Diisi dinamis oleh app.js -->
+          </div>
+        </aside>
+      </div>
+
+      <!-- Sub-tab 2: Simulator Fase Bulan & Gerhana -->
+      <div id="lab-panel-eclipse" class="eclipse-panel glass-panel hidden">
+        <div class="eclipse-controls">
+          <div class="eclipse-presets">
+            <button class="btn btn-glass btn-sm eclipse-preset" data-angle="0" type="button">🌑 Bulan Baru / Gerhana Matahari</button>
+            <button class="btn btn-glass btn-sm eclipse-preset" data-angle="45" type="button">🌒 Sabit Awal</button>
+            <button class="btn btn-glass btn-sm eclipse-preset" data-angle="90" type="button">🌓 Kuartir Awal</button>
+            <button class="btn btn-glass btn-sm eclipse-preset" data-angle="180" type="button">🌕 Purnama / Gerhana Bulan</button>
+            <button class="btn btn-glass btn-sm eclipse-preset" data-angle="270" type="button">🌗 Kuartir Akhir</button>
+          </div>
+
+          <div class="eclipse-sliders">
+            <label class="range-label">
+              Sudut Posisi Bulan: <strong id="moon-angle-val">0°</strong>
+              <input id="moon-angle-slider" type="range" min="0" max="359" step="1" value="45" />
+            </label>
+            <label class="toggle-check">
+              <input id="eclipse-align-toggle" type="checkbox" checked />
+              <span>Sejajar Bidang Ekliptika (Tampilkan Gerhana saat 0° &amp; 180°)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="eclipse-visual-grid">
+          <div class="eclipse-diagram-wrap">
+            <canvas id="eclipse-canvas" width="620" height="360"></canvas>
+          </div>
+          <div class="eclipse-readout">
+            <div class="moon-preview-box">
+              <span class="preview-label">Tampak Bulan dari Bumi</span>
+              <canvas id="moon-phase-canvas" width="120" height="120"></canvas>
+              <strong id="eclipse-phase-name">Sabit Awal</strong>
+            </div>
+            <div id="eclipse-status-box" class="eclipse-status">
+              <h4 id="eclipse-status-title">Tidak Terjadi Gerhana</h4>
+              <p id="eclipse-status-desc"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL LENCANA & SERTIFIKAT -->
+  <div id="modal-badges" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-badges-title">
+    <div class="modal-card glass-panel">
+      <div class="modal-header no-print">
+        <h2 id="modal-badges-title">🏅 Lencana &amp; Rapor Penjelajah Tata Surya</h2>
+        <button id="btn-close-badges" class="btn btn-glass btn-sm" type="button">✕ Tutup</button>
+      </div>
+
+      <div class="certificate-box">
+        <div class="cert-header">
+          <span class="cert-kicker">KARTU PRESTASI IPA TATA SURYA</span>
+          <h3 id="cert-player-name">Astronaut Muda</h3>
+          <p>Pangkat: <strong id="cert-rank">Kadet Antariksa</strong> • Total XP: <strong id="cert-xp">0</strong></p>
+        </div>
+        <div id="badges-grid" class="badges-grid"></div>
+      </div>
+
+      <div class="modal-footer no-print">
+        <button id="btn-reset-progress" class="btn btn-outline-danger btn-sm" type="button">🗑️ Reset Progres</button>
+        <button id="btn-print-cert" class="btn btn-primary btn-sm" type="button">🖨️ Cetak Rapor / PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer no-print">
+    <div class="container">
+      <p>Jelajah Tata Surya — Game Edukasi IPA Interaktif • Siap dijalankan di GitHub Pages</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
